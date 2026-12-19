@@ -1,0 +1,13 @@
+{
+  "projectId": "69795722",
+  "functions": {
+    "send-quote-email": {
+      "hasChanged": false,
+      "hash": "539b7b16815551ea83b2db5cdff4cade230150013410976199d71f60c9492a3f"
+    },
+    "admin-video": {
+      "hasChanged": false,
+      "hash": "05510d4fd1ef33090901658b65648baa8e40310a79fea1559a08f4045805f190"
+    }
+  }
+}

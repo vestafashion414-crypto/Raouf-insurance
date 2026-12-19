@@ -1,0 +1,8 @@
+[project]
+name = "raouf-insurance-services"
+
+[functions.send-quote-email]
+verify_jwt = false
+
+[functions.admin-video]
+verify_jwt = true

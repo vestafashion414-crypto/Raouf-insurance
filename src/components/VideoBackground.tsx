@@ -1,27 +1,87 @@
 import { useEffect, useRef, useState } from "react";
+import { supabase } from "../lib/supabase";
 
 interface Props {
   reducedMotion?: boolean;
 }
 
+const DEFAULT_VIDEO =
+  "https://assets.mixkit.co/videos/44541/44541-1080.mp4";
+
+interface SiteSettings {
+  background_video_path: string | null;
+}
+
 /**
  * Persistent full-screen cinematic background video.
- * Autoplays muted, loops seamlessly, plays inline on mobile,
- * and stays fixed behind all website content.
+ * Streams the admin-selected video from private storage via short-lived
+ * signed URLs; falls back to the built-in default clip.
  */
 export default function VideoBackground({ reducedMotion }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
+  const [src, setSrc] = useState<string>(DEFAULT_VIDEO);
   const [ok, setOk] = useState(true);
+
+  /* which video is active — cached in sessionStorage so the video does
+     not restart when navigating between sections */
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      try {
+        const cached = sessionStorage.getItem("bg-video-src");
+        const cachedPath = sessionStorage.getItem("bg-video-path");
+        const { data } = await supabase
+          .from("site_settings")
+          .select("background_video_path")
+          .eq("id", "global")
+          .maybeSingle();
+
+        if (cancelled) return;
+        const settings = data as SiteSettings | null;
+        const path = settings?.background_video_path ?? null;
+
+        if (path && path === cachedPath && cached) {
+          setSrc(cached);
+          return;
+        }
+
+        if (path) {
+          const { data: signed, error } = await supabase.storage
+            .from("site-media")
+            .createSignedUrl(path, 60 * 60);
+          if (!cancelled && !error && signed?.signedUrl) {
+            sessionStorage.setItem("bg-video-src", signed.signedUrl);
+            sessionStorage.setItem("bg-video-path", path);
+            setSrc(signed.signedUrl);
+            return;
+          }
+        }
+
+        sessionStorage.removeItem("bg-video-src");
+        sessionStorage.removeItem("bg-video-path");
+        if (!cancelled) setSrc(DEFAULT_VIDEO);
+      } catch (err) {
+        console.error("background video settings failed", err);
+        if (!cancelled) setSrc(DEFAULT_VIDEO);
+      }
+    }
+
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    // Some browsers need an explicit kick even with the autoplay attribute
+    // some browsers need an explicit kick even with the autoplay attribute
     const tryPlay = () => v.play().catch(() => {});
     tryPlay();
     document.addEventListener("visibilitychange", tryPlay);
     return () => document.removeEventListener("visibilitychange", tryPlay);
-  }, []);
+  }, [src]);
 
   if (reducedMotion) {
     return (
@@ -34,7 +94,6 @@ export default function VideoBackground({ reducedMotion }: Props) {
 
   return (
     <div className="fixed inset-0 z-0 overflow-hidden" aria-hidden>
-      {/* poster + fallback tint while/if video is unavailable */}
       <div className="absolute inset-0 bg-ink-950" />
       {!ok && (
         <img
@@ -44,9 +103,10 @@ export default function VideoBackground({ reducedMotion }: Props) {
         />
       )}
       <video
+        key={src}
         ref={ref}
         className="absolute inset-0 h-full w-full object-cover"
-        src="https://assets.mixkit.co/videos/44541/44541-1080.mp4"
+        src={src}
         poster="/hero-luxury-car.webp"
         autoPlay
         loop
@@ -57,7 +117,7 @@ export default function VideoBackground({ reducedMotion }: Props) {
         aria-hidden
         tabIndex={-1}
       />
-      {/* cinematic darkening + red/ink grading so foreground text stays readable */}
+      {/* cinematic darkening so foreground text stays readable */}
       <div className="absolute inset-0 bg-gradient-to-b from-ink-950/85 via-ink-950/60 to-ink-950/90" />
       <div className="absolute inset-0 bg-red-950/10 mix-blend-overlay" />
     </div>
