@@ -300,29 +300,23 @@ export default function QuoteForm({ onPriceCalculated }: Props) {
           </div>
         </div>
 
-        {/* Car image side - right on desktop, second on mobile */}
+        {/* Hero text side - right on desktop, second on mobile; video shows through */}
         <div className="relative flex w-full items-center justify-center overflow-hidden lg:w-1/2 lg:min-h-screen">
-          {/* Hero text overlay on desktop */}
-          <div className="absolute inset-0 z-10 flex flex-col items-start justify-center px-8 lg:px-12 xl:px-16">
+          <div className="z-10 flex flex-col items-start justify-center px-8 lg:px-12 xl:px-16">
             <div className="max-w-md animate-fade-up">
-              <p className="mb-3 text-sm font-semibold uppercase tracking-[0.3em] text-gold-400">
+              <p className="mb-3 text-sm font-semibold uppercase tracking-[0.3em] text-gold-400 drop-shadow-[0_1px_8px_rgba(0,0,0,0.9)]">
                 {t("brandName")} {t("brandTagline")}
               </p>
-              <h2 className="font-display text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl xl:text-6xl">
+              <h2 className="font-display text-3xl font-bold leading-tight text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.9)] sm:text-4xl lg:text-5xl xl:text-6xl">
                 {t("heroTitle")}
               </h2>
-              <p className="mt-3 text-base text-gray-400 lg:text-lg">{t("heroSubtitle")}</p>
+              <p className="mt-3 text-base text-gray-200 drop-shadow-[0_1px_8px_rgba(0,0,0,0.9)] lg:text-lg">
+                {t("heroSubtitle")}
+              </p>
             </div>
           </div>
-
-          {/* Car image */}
-          <img
-            src="https://images.pexels.com/photos/261986/pexels-photo-261986.jpeg?auto=compress&cs=tinysrgb&w=1200"
-            alt="Luxury car"
-            className="h-full w-full object-cover opacity-60"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/40 to-transparent lg:bg-gradient-to-l lg:from-transparent lg:via-ink-950/30 lg:to-ink-950" />
+          {/* readability scrim only where the text sits */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950/70 via-transparent to-transparent lg:bg-gradient-to-l lg:from-ink-950/60 lg:via-ink-950/20 lg:to-ink-950/40" />
         </div>
       </div>
     </section>

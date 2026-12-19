@@ -3,36 +3,30 @@
 ## Product intent & audience
 
 - RAOUF INSURANCE SERVICES: UAE car insurance website serving English and Arabic speakers (bilingual toggle).
-- Core functionality must remain intact: quotation form, pricing calculations, document uploads, Supabase submissions, WhatsApp integration, language toggle.
-- Site upgraded (this turn) with a premium cinematic 3D experience layered on top, without touching business logic.
+- Core functionality intact and untouchable: quotation form, pricing calculations, document uploads, Supabase submissions, WhatsApp integration, language toggle.
 
 ## Brand personality & voice
 
 - Luxury, cinematic, professional automotive-advertising quality; confident and reassuring.
-- Bilingual headlines presented as English + Arabic pairs (e.g., "Drive With Confidence / قد بثقة").
+- Bilingual headlines presented as English + Arabic pairs.
 
 ## Visual design & UX direction
 
 - Palette: premium black, white, and red.
-- Hero visual identity: black Mercedes G-Wagon (stylized 3D build from primitives) in a dark luxury garage.
-- Cinematic intro sequence: headlights on → garage doors open → camera dolly to vehicle → logo reveal; skippable immediately via Skip button.
-- Scroll-driven storytelling across 5 scenes: night Dubai drive, comprehensive-insurance shield dome, third-party two-car demo, roadside assistance, camera-to-grille handoff into the quote form.
-- Animated bilingual headlines; scene progress rail; persistent WhatsApp button and Get Quote access.
-- Tech: React Three Fiber v8 (React 18-compatible), native scroll-to-camera mapping (no GSAP ScrollTrigger, user's GSAP note acknowledged), lazy-loaded 3D bundle behind Suspense so the form loads fast.
-- Accessibility/perf: reduced-motion support and instant jump to form; responsive mobile/tablet/desktop.
-- Avoid static slideshows as cinematic substitute; prefer real motion and seamless scene transitions.
+- Current experience: persistent full-screen cinematic background video (fixed behind the whole site) replacing the previous scroll-driven 3D story. Video: luxury SUV at dusk, royalty-free from Mixkit (1080p, ~41MB, remote-hosted).
+- Video requirements: autoplay immediately, loop seamlessly, muted, plays inline on mobile, keeps playing during all interactions (form, quote calc, uploads).
+- Readability: dark cinematic gradient overlay over the video; hero headline floats directly over the video (the old static car photo panel was removed).
+- Fallbacks: poster image + dark backdrop if the video fails to buffer; calm static background when reduced-motion is preferred.
+- Avoid heavy scroll-driven scenes and static photo panels that hide the video layer.
 
 ## Decisions, constraints & rationale
 
-- Do not rebuild the site; 3D experience overlays the existing app and hands off to the existing form.
-- R3F pinned to v8 due to React 18 in the project (v9 requires React 19).
-- Intro/scene state bridged via refs between canvas, garage, and vehicle components; intro controller sequences animations then releases to scroll mode.
-- Mobile: Skip button positioned to avoid overlapping the language toggle.
-- Known limitation: scroll control is a direct scroll-to-camera mapper rather than GSAP ScrollTrigger; visual result is similar but implemented natively.
-- Camera timing not yet user-verified in a live browser — may need tuning.
+- Do not rebuild the site; background video layers behind the existing pages; business logic untouched.
+- Removed in this turn: the React Three Fiber 3D experience, scroll runway, scene components (garage, vehicle, intro controller).
+- Video currently streams from Mixkit's servers (remote embed, poster shown while buffering); self-hosting the clip in the project is a proposed alternative.
 
 ## Open questions & assumptions
 
-- Do the intro pacing and per-scene camera moves feel right to the user (too fast/slow)?
-- Is the native scroll-to-camera approach acceptable in place of GSAP ScrollTrigger?
-- Does the stylized (primitive-based) G-Wagon meet the "realistic luxury vehicle" expectation, or should a GLTF model be swapped in?
+- Should the video be downloaded into the project (self-hosted) instead of streamed from Mixkit for reliability/speed?
+- Is the chosen dusk SUV clip the right cinematic fit for the brand?
+- Any user tuning needed for overlay darkness / headline readability over the video?
